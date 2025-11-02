@@ -1,0 +1,9 @@
+{
+  "tenant_id": "demo-tenant",
+  "users": [
+    { "email": "owner@demo.local", "role": "Owner", "name": "Owner" },
+    { "email": "staff@demo.local", "role": "Staff", "name": "Staff" }
+  ],
+  "thresholds": { "response_ms_threshold": 10000, "conversion_threshold": 0.3 },
+  "general": { "business_hours": "09:00-20:00", "timezone": "Europe/Moscow" }
+}

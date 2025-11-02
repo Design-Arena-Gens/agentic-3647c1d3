@@ -1,0 +1,179 @@
+openapi: 3.0.3
+info:
+  title: Beauty Salon AI Dashboard API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantHeader:
+      in: header
+      name: x-tenant-id
+      required: false
+      schema:
+        type: string
+paths:
+  /auth/sign_in:
+    post:
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+                tenant_id: { type: string }
+      responses:
+        '200':
+          description: OK
+  /auth/sign_out:
+    post:
+      summary: Sign out
+      responses: { '200': { description: OK } }
+  /auth/me:
+    get:
+      summary: Current user
+      security: [{ bearerAuth: [] }]
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' } ]
+      responses: { '200': { description: OK } }
+  /metrics/today:
+    get:
+      summary: Today metrics
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' } ]
+      responses: { '200': { description: OK } }
+  /metrics/daily:
+    get:
+      summary: Daily metrics
+      parameters:
+        - { $ref: '#/components/parameters/TenantHeader' }
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+      responses: { '200': { description: OK } }
+  /conversations:
+    get:
+      summary: List conversations
+      parameters:
+        - { $ref: '#/components/parameters/TenantHeader' }
+        - in: query
+          name: status
+          schema: { type: string, enum: [open,pending,closed] }
+        - in: query
+          name: escalated
+          schema: { type: boolean }
+        - in: query
+          name: from
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          schema: { type: string, format: date-time }
+      responses: { '200': { description: OK } }
+  /conversations/{id}:
+    get:
+      summary: Get conversation
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' }, { in: path, name: id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+    patch:
+      summary: Update conversation
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' }, { in: path, name: id, required: true, schema: { type: string } } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [open,pending,closed] }
+                escalated: { type: boolean }
+      responses: { '200': { description: OK } }
+  /bookings:
+    get:
+      summary: List bookings
+      parameters:
+        - { $ref: '#/components/parameters/TenantHeader' }
+        - in: query
+          name: from
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          schema: { type: string, format: date-time }
+        - in: query
+          name: status
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+  /bookings/{external_id}:
+    get:
+      summary: Get booking by external id
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' }, { in: path, name: external_id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+  /alerts:
+    get:
+      summary: List alerts
+      parameters:
+        - { $ref: '#/components/parameters/TenantHeader' }
+        - in: query
+          name: since
+          schema: { type: string, format: date-time }
+      responses: { '200': { description: OK } }
+  /alerts/{id}/ack:
+    post:
+      summary: Acknowledge alert
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' }, { in: path, name: id, required: true, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
+  /settings/thresholds:
+    get:
+      summary: Get thresholds
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' } ]
+      responses: { '200': { description: OK } }
+    put:
+      summary: Update thresholds
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                response_ms_threshold: { type: integer }
+                conversion_threshold: { type: number }
+      responses: { '200': { description: OK } }
+  /settings/general:
+    get:
+      summary: Get general settings
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' } ]
+      responses: { '200': { description: OK } }
+    put:
+      summary: Update general settings
+      parameters: [ { $ref: '#/components/parameters/TenantHeader' } ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                business_hours: { type: string }
+                timezone: { type: string }
+      responses: { '200': { description: OK } }
+  /integrations/n8n/webhook:
+    post:
+      summary: n8n webhook receiver
+      responses: { '200': { description: OK } }
+  /integrations/telegram/webhook:
+    post:
+      summary: Telegram webhook receiver
+      responses: { '200': { description: OK } }
+  /stream:
+    get:
+      summary: Server-sent events stream (realtime)
+      parameters: [ { in: query, name: tenant_id, schema: { type: string } } ]
+      responses: { '200': { description: OK } }
